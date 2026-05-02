@@ -1,4 +1,5 @@
 import prisma from "#lib/prisma";
+import { emitEventCreated, emitEventUpdated } from '#lib/socket';
 
 const eventInclude = {
   user: {
@@ -76,8 +77,9 @@ export async function createEvent(currentUserId, { title, description, date }) {
     },
     include: eventInclude,
   });
-
-  return formatEvent(event, currentUserId);
+  const formatted = formatEvent(event, currentUserId)
+  emitEventCreated(formatted);
+  return formatted;
 }
 
 export async function joinEvent(currentUserId, eventId) {
@@ -102,8 +104,9 @@ export async function joinEvent(currentUserId, eventId) {
     where: { id: eventId },
     include: eventInclude,
   });
-
-  return formatEvent(event, currentUserId);
+  const formatted = formatEvent(event, currentUserId)
+  emitEventUpdated(formatted);
+  return formatted;
 }
 
 export async function leaveEvent(currentUserId, eventId) {
@@ -118,6 +121,7 @@ export async function leaveEvent(currentUserId, eventId) {
     where: { id: eventId },
     include: eventInclude,
   });
-
-  return formatEvent(event, currentUserId);
+  const formatted = formatEvent(event, currentUserId);
+    emitEventUpdated(formatted)
+  return formatted;
 }
